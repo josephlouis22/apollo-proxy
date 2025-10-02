@@ -1,51 +1,24 @@
-// server.js
-import express from "express";
-import fetch from "node-fetch";
-import cors from "cors";
-
+const express = require('express');
 const app = express();
-const PORT = process.env.PORT || 3000;
+const port = process.env.PORT || 3000;
 
-// Allow your V0 site to call this server
-app.use(cors());
 app.use(express.json());
 
-// Your Apollo API key
-const APOLLO_KEY = "aC1zFjaIlpXGWwwsRlxFdA";
-
-app.post("/fetch-leads", async (req, res) => {
-  try {
-    const response = await fetch("https://api.apollo.io/v1/leads", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${APOLLO_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        query: "industry:tourism AND location:Egypt",
-        limit: 10
-      })
-    });
-
-    if (!response.ok) throw new Error(`Apollo API error: ${response.statusText}`);
-
-    const data = await response.json();
-
-    // Only send back the fields you need
-    const leads = data.leads.map((lead) => ({
-      first_name: lead.first_name,
-      last_name: lead.last_name,
-      email: lead.email,
-      company: lead.company?.name,
-      title: lead.title,
-    }));
-
-    res.json({ leads });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
+// Example route V0 can call
+app.get('/', (req, res) => {
+  res.send('Apollo Proxy is running!'); // this confirms the service works
 });
 
-app.listen(PORT, () => {
-  console.log(`Proxy server running on port ${PORT}`);
+// You can add a route for generating leads
+app.get('/leads', (req, res) => {
+  // Here you would fetch 50 leads from your data or API
+  const leads = [
+    { firstName: "John", lastName: "Doe", email: "john@example.com", company: "CompanyA", title: "Manager" },
+    // ...repeat 50 times or fetch dynamically
+  ];
+  res.json(leads);
+});
+
+app.listen(port, () => {
+  console.log(`Server running on port ${port}`);
 });
